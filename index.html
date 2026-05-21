@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Manual: Lectura de Patrones Avanzada — Juan Enterprises. Acceso exclusivo para miembros.">
+<title>Manual: Lectura de Patrones Avanzada — Juan Enterprises</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════════
+   MANUAL LECTURA DE PATRONES — ESTILO PERIÓDICO PREMIUM
+   Juan Enterprises · Acceso exclusivo
+   ════════════════════════════════════════════════════ */
+
+:root {
+  --ink:      #0E0E0E;
+  --ink2:     #1A1A1A;
+  --ink3:     #2E2E2E;
+  --paper:    #F5F0E8;
+  --paper2:   #EDE8DC;
+  --paper3:   #E2DDD0;
+  --red:      #8B0000;
+  --red-g:    #A80000;
+  --gold:     #B8860B;
+  --gold-l:   #D4AF37;
+  --rule:     #1A1A1A;
+  --rule-lt:  rgba(26,26,26,.18);
+  --fd:       'Playfair Display', 'Georgia', serif;
+  --fb:       'EB Garamond', 'Georgia', serif;
+  --fm:       'DM Mono', monospace;
+  --fs:       'DM Sans', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--fb);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.7;
+}
+img { max-width: 100%; display: block; }
+a { color: var(--red); }
+
+/* Subtle paper texture */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 9999;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: .028;
+}
+
+/* ── TYPOGRAPHY ── */
+h1, h2, h3, h4 { font-family: var(--fd); color: var(--ink); line-height: 1.1; }
+.drop-cap::first-letter {
+  font-family: var(--fd);
+  font-size: 4.5rem;
+  font-weight: 900;
+  line-height: .72;
+  float: left;
+  margin: .08em .1em -.05em 0;
+  color: var(--red);
+}
+
+/* ── LAYOUT ── */
+.page-wrap { max-width: 980px; margin: 0 auto; padding: 0 1.25rem; }
+.page-wrap-wide { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
+.rule { height: 1px; background: var(--rule); margin: 0; border: none; }
+.rule-thin { height: 1px; background: var(--rule-lt); border: none; }
+.rule-double {
+  height: 5px;
+  background: var(--rule);
+  box-shadow: 0 3px 0 0 var(--rule);
+  border: none;
+  margin: 0;
+}
+.rule-gold { height: 2px; background: var(--gold); border: none; }
+
+/* Reveal */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity .65s ease, transform .65s ease; }
+.reveal.on { opacity: 1; transform: translateY(0); }
+
+/* ────────────────────────────────────────────────────
+   ACCESS GATE (shown before unlock)
+   ──────────────────────────────────────────────────── */
+#access-gate {
+  position: fixed; inset: 0; z-index: 8000;
+  background: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 1.5rem;
+  padding: 2rem; text-align: center;
+  transition: opacity .6s ease, visibility .6s ease;
+}
+#access-gate.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.gate-logo { font-family: var(--fd); font-size: 1.5rem; color: #F5F0E8; letter-spacing: .06em; }
+.gate-logo em { color: var(--red); font-style: normal; }
+.gate-title { font-family: var(--fd); font-size: clamp(1.6rem, 5vw, 2.5rem); color: #F5F0E8; font-weight: 700; max-width: 500px; line-height: 1.2; }
+.gate-sub { font-family: var(--fs); font-size: .88rem; color: rgba(245,240,232,.55); max-width: 360px; line-height: 1.6; }
+.gate-input-wrap { display: flex; flex-direction: column; gap: .6rem; width: 100%; max-width: 340px; }
+.gate-input {
+  width: 100%; background: rgba(245,240,232,.08); border: 1px solid rgba(245,240,232,.2);
+  color: #F5F0E8; padding: .875rem 1.1rem; font-family: var(--fm); font-size: .88rem;
+  outline: none; transition: border-color .3s; letter-spacing: .1em;
+}
+.gate-input:focus { border-color: var(--red); }
+.gate-input::placeholder { color: rgba(245,240,232,.3); }
+.gate-btn {
+  width: 100%; padding: .9rem; background: var(--red); color: #F5F0E8;
+  font-family: var(--fs); font-size: .8rem; font-weight: 700; letter-spacing: .18em;
+  text-transform: uppercase; border: none; cursor: pointer; transition: background .3s;
+}
+.gate-btn:hover { background: var(--red-g); }
+.gate-error { font-family: var(--fs); font-size: .75rem; color: #FF7777; display: none; }
+.gate-note { font-family: var(--fs); font-size: .72rem; color: rgba(245,240,232,.3); }
+
+/* ────────────────────────────────────────────────────
+   MASTHEAD
+   ──────────────────────────────────────────────────── */
+.masthead {
+  background: var(--ink);
+  padding: 1.5rem 1.25rem 1rem;
+  position: relative;
+}
+.masthead-top {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 980px; margin: 0 auto;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(245,240,232,.12);
+  flex-wrap: wrap; gap: .75rem;
+}
+.masthead-brand {
+  font-family: var(--fs); font-size: .65rem; font-weight: 600;
+  letter-spacing: .25em; text-transform: uppercase; color: rgba(245,240,232,.4);
+}
+.masthead-meta {
+  font-family: var(--fm); font-size: .62rem; color: rgba(245,240,232,.3);
+  letter-spacing: .1em;
+}
+.masthead-badge {
+  display: inline-flex; align-items: center; gap: .35rem;
+  background: var(--red); padding: .28rem .75rem;
+  font-family: var(--fs); font-size: .58rem; font-weight: 700;
+  letter-spacing: .2em; text-transform: uppercase; color: white;
+}
+.masthead-title-wrap {
+  max-width: 980px; margin: 1.25rem auto 0;
+  text-align: center;
+}
+.masthead-overline {
+  font-family: var(--fs); font-size: .62rem; font-weight: 600;
+  letter-spacing: .35em; text-transform: uppercase;
+  color: var(--gold-l); margin-bottom: .75rem; display: block;
+}
+.masthead-headline {
+  font-family: var(--fd); font-size: clamp(2.2rem, 7vw, 4.5rem);
+  font-weight: 900; color: #F5F0E8; line-height: 1.0;
+  letter-spacing: -.01em; margin-bottom: .75rem;
+}
+.masthead-headline em { color: var(--red); font-style: italic; }
+.masthead-subhead {
+  font-family: var(--fb); font-size: clamp(.95rem, 2vw, 1.2rem);
+  color: rgba(245,240,232,.65); font-style: italic; line-height: 1.55;
+  max-width: 620px; margin: 0 auto 1.25rem;
+}
+.masthead-rule { height: 3px; background: var(--red); max-width: 80px; margin: 0 auto; }
+
+/* ────────────────────────────────────────────────────
+   ARTICLE HEADER BAR
+   ──────────────────────────────────────────────────── */
+.article-bar {
+  background: var(--paper2);
+  border-top: 3px solid var(--gold);
+  border-bottom: 1px solid var(--rule-lt);
+  padding: .6rem 1.25rem;
+}
+.article-bar-inner {
+  max-width: 980px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: .5rem;
+}
+.article-nav { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+.article-nav a {
+  font-family: var(--fs); font-size: .68rem; font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--ink3);
+  text-decoration: none; transition: color .2s;
+}
+.article-nav a:hover { color: var(--red); }
+.article-nav a.active { color: var(--red); border-bottom: 2px solid var(--red); padding-bottom: 1px; }
+.article-tag {
+  font-family: var(--fm); font-size: .6rem; color: rgba(14,14,14,.45);
+  letter-spacing: .1em;
+}
+
+/* ────────────────────────────────────────────────────
+   MAIN CONTENT GRID
+   ──────────────────────────────────────────────────── */
+.content-main { padding: 3rem 1.25rem 5rem; }
+
+/* Newspaper column layout */
+.col-layout {
+  max-width: 980px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+@media(min-width: 768px) {
+  .col-layout {
+    grid-template-columns: 1fr 280px;
+    gap: 0 3rem;
+  }
+}
+.main-col { min-width: 0; }
+.side-col { min-width: 0; }
+
+/* Section headers — newspaper style */
+.section-header {
+  display: flex; align-items: center; gap: .75rem;
+  margin-bottom: 1.75rem; padding-bottom: .6rem;
+  border-bottom: 2px solid var(--ink);
+}
+.section-num {
+  font-family: var(--fm); font-size: .62rem; font-weight: 500;
+  color: rgba(245,240,232,.9); background: var(--red);
+  padding: .22rem .55rem; letter-spacing: .1em; flex-shrink: 0;
+}
+.section-title-sm {
+  font-family: var(--fd); font-size: 1.1rem; font-weight: 700;
+  color: var(--ink); letter-spacing: .02em;
+}
+
+/* Article body text */
+.article-body { font-family: var(--fb); font-size: 1.05rem; color: var(--ink3); line-height: 1.78; }
+.article-body p { margin-bottom: 1.25rem; }
+.article-body strong { color: var(--ink); font-weight: 600; }
+.article-body em { color: var(--ink3); }
+
+/* Pull quote */
+.pull-quote {
+  border-left: 4px solid var(--red);
+  padding: .85rem 1.25rem;
+  margin: 2rem 0;
+  background: var(--paper2);
+}
+.pull-quote p {
+  font-family: var(--fd); font-size: 1.2rem; font-style: italic;
+  color: var(--ink); line-height: 1.5; margin: 0;
+}
+.pull-quote cite {
+  display: block; font-family: var(--fs); font-size: .7rem;
+  font-style: normal; font-weight: 700; letter-spacing: .15em;
+  text-transform: uppercase; color: var(--red); margin-top: .5rem;
+}
+
+/* Info box */
+.info-box {
+  background: var(--ink); color: #F5F0E8;
+  padding: 1.5rem; margin: 2rem 0;
+  position: relative;
+}
+.info-box-label {
+  position: absolute; top: -10px; left: 1.25rem;
+  font-family: var(--fs); font-size: .58rem; font-weight: 800;
+  letter-spacing: .2em; text-transform: uppercase;
+  background: var(--red); color: white; padding: 3px 10px;
+}
+.info-box h4 { font-family: var(--fd); color: #F5F0E8; margin-bottom: .75rem; font-size: 1.15rem; }
+.info-box p, .info-box li { font-family: var(--fs); font-size: .85rem; color: rgba(245,240,232,.75); line-height: 1.65; }
+.info-box ul { padding-left: 1.1rem; }
+.info-box li { margin-bottom: .35rem; }
+.info-box strong { color: #F5F0E8; }
+
+/* Gold info box */
+.info-box-gold {
+  background: var(--paper2);
+  border: 1px solid var(--gold);
+  border-top: 3px solid var(--gold);
+  padding: 1.5rem; margin: 2rem 0;
+  position: relative;
+}
+.info-box-gold .info-box-label { background: var(--gold); color: var(--ink); }
+.info-box-gold h4 { font-family: var(--fd); color: var(--ink); margin-bottom: .75rem; font-size: 1.15rem; }
+.info-box-gold p, .info-box-gold li { font-family: var(--fs); font-size: .85rem; color: var(--ink3); line-height: 1.65; }
+.info-box-gold ul { padding-left: 1.1rem; }
+.info-box-gold li { margin-bottom: .35rem; }
+
+/* Example scenario box */
+.scenario {
+  background: var(--paper3);
+  border: 1px solid var(--rule-lt);
+  padding: 1.35rem;
+  margin: 1.75rem 0;
+  font-family: var(--fs);
+  font-size: .85rem;
+  color: var(--ink3);
+  line-height: 1.65;
+  position: relative;
+}
+.scenario-label {
+  font-size: .6rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: .6rem; display: flex; align-items: center; gap: .4rem;
+}
+.scenario-label::before { content: ''; display: block; width: 20px; height: 2px; background: var(--gold); }
+.scenario strong { color: var(--ink); }
+.scenario .num { font-family: var(--fm); color: var(--red); font-weight: 500; }
+
+/* Table */
+.data-table { width: 100%; border-collapse: collapse; margin: 1.75rem 0; font-family: var(--fs); font-size: .82rem; }
+.data-table th { background: var(--ink); color: #F5F0E8; padding: .6rem .85rem; text-align: left; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+.data-table td { padding: .6rem .85rem; border-bottom: 1px solid var(--rule-lt); color: var(--ink3); vertical-align: top; }
+.data-table tr:nth-child(even) td { background: var(--paper2); }
+.data-table .highlight td { background: rgba(139,0,0,.06); font-weight: 600; color: var(--ink); }
+.data-table .td-green { color: #2E7D32; font-weight: 700; font-family: var(--fm); }
+.data-table .td-red { color: var(--red); font-weight: 700; font-family: var(--fm); }
+.data-table .td-gold { color: var(--gold); font-weight: 700; font-family: var(--fm); }
+.data-table .td-mono { font-family: var(--fm); }
+
+/* Rule chip */
+.rule-chip {
+  display: inline-flex; align-items: center; gap: .4rem;
+  background: var(--ink); color: #F5F0E8;
+  padding: .25rem .7rem; font-family: var(--fm); font-size: .68rem;
+  letter-spacing: .08em; margin: .2rem .1rem; vertical-align: middle;
+}
+.rule-chip-red { background: var(--red); }
+.rule-chip-gold { background: var(--gold); color: var(--ink); }
+.rule-chip-green { background: #2E7D32; }
+
+/* Step list */
+.step-list { list-style: none; padding: 0; margin: 1.5rem 0; display: flex; flex-direction: column; gap: 1rem; }
+.step-item { display: flex; gap: 1rem; align-items: flex-start; }
+.step-num-badge {
+  width: 28px; height: 28px; background: var(--red); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--fm); font-size: .72rem; font-weight: 500; color: white;
+  margin-top: 2px;
+}
+.step-content strong { font-family: var(--fd); font-size: 1rem; font-weight: 700; color: var(--ink); display: block; margin-bottom: .2rem; }
+.step-content p { font-family: var(--fs); font-size: .85rem; color: var(--ink3); line-height: 1.6; margin: 0; }
+
+/* Roulette visual */
+.roulette-visual {
+  margin: 2rem 0;
+  background: var(--ink2);
+  padding: 1.5rem;
+  text-align: center;
+}
+.roulette-visual-title {
+  font-family: var(--fs); font-size: .62rem; font-weight: 700; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--gold-l); margin-bottom: 1.25rem;
+}
+.dozen-grid {
+  display: grid; grid-template-columns: repeat(12, 1fr);
+  gap: 2px; max-width: 540px; margin: 0 auto 1rem;
+}
+.dozen-num {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  font-family: var(--fm); font-size: .62rem; font-weight: 500;
+  color: white; position: relative;
+}
+.dn-red { background: #C00000; }
+.dn-black { background: #1a1a1a; border: 1px solid rgba(255,255,255,.1); }
+.dn-green { background: #1B5E20; }
+.dn-d1 { opacity: .35; }
+.dn-d2 { border: 2px solid var(--gold) !important; }
+.dn-d3 { border: 2px solid #26A9E0 !important; }
+.dozen-legend {
+  display: flex; align-items: center; justify-content: center; gap: 1.5rem;
+  flex-wrap: wrap; margin-top: .75rem;
+}
+.legend-item { display: flex; align-items: center; gap: .35rem; font-family: var(--fs); font-size: .68rem; color: rgba(245,240,232,.6); }
+.legend-dot { width: 10px; height: 10px; flex-shrink: 0; }
+
+/* Probability meter */
+.prob-meter { margin: 1.5rem 0; }
+.prob-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: .4rem; }
+.prob-label-text { font-family: var(--fs); font-size: .78rem; font-weight: 600; color: var(--ink3); }
+.prob-pct { font-family: var(--fm); font-size: .88rem; font-weight: 500; color: var(--red); }
+.prob-bar { height: 6px; background: var(--paper3); border-radius: 0; overflow: hidden; }
+.prob-fill { height: 100%; background: linear-gradient(90deg, var(--red), var(--gold)); border-radius: 0; transition: width 1.2s ease; width: 0; }
+.prob-fill.on { /* width set inline */ }
+
+/* Summary box */
+.summary-box {
+  background: var(--ink); color: #F5F0E8; padding: 2rem;
+  margin: 2.5rem 0; border-top: 3px solid var(--gold);
+}
+.summary-box h4 { font-family: var(--fd); font-size: 1.3rem; color: #F5F0E8; margin-bottom: 1.1rem; }
+.summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+@media(max-width: 500px) { .summary-grid { grid-template-columns: 1fr; } }
+.summary-item { display: flex; align-items: flex-start; gap: .5rem; }
+.summary-check { color: var(--gold-l); font-size: .88rem; flex-shrink: 0; margin-top: 2px; }
+.summary-text { font-family: var(--fs); font-size: .8rem; color: rgba(245,240,232,.75); line-height: 1.5; }
+
+/* ────────────────────────────────────────────────────
+   SIDEBAR
+   ──────────────────────────────────────────────────── */
+.sidebar-widget {
+  background: var(--paper2);
+  border-top: 3px solid var(--ink);
+  border-bottom: 1px solid var(--rule-lt);
+  padding: 1.25rem;
+  margin-bottom: 2rem;
+}
+.sidebar-widget-title {
+  font-family: var(--fd); font-size: .95rem; font-weight: 700;
+  color: var(--ink); margin-bottom: .85rem; padding-bottom: .5rem;
+  border-bottom: 1px solid var(--rule-lt);
+}
+.sidebar-widget p, .sidebar-widget li {
+  font-family: var(--fs); font-size: .8rem; color: var(--ink3); line-height: 1.6;
+}
+.sidebar-widget ul { padding-left: 1rem; }
+.sidebar-widget li { margin-bottom: .35rem; }
+.sidebar-widget strong { color: var(--ink); }
+
+.toc-list { list-style: none; padding: 0; }
+.toc-item {
+  display: flex; gap: .6rem; align-items: flex-start;
+  padding: .45rem 0; border-bottom: 1px solid var(--rule-lt);
+  cursor: pointer; transition: color .2s;
+}
+.toc-item:last-child { border-bottom: none; }
+.toc-item:hover .toc-text { color: var(--red); }
+.toc-n { font-family: var(--fm); font-size: .62rem; color: var(--red); flex-shrink: 0; padding-top: 2px; }
+.toc-text { font-family: var(--fs); font-size: .78rem; color: var(--ink3); line-height: 1.4; }
+.toc-text:hover { color: var(--red); }
+
+.quick-ref { font-family: var(--fm); font-size: .72rem; color: var(--ink3); }
+.quick-ref-row { display: flex; justify-content: space-between; padding: .35rem 0; border-bottom: 1px solid var(--rule-lt); }
+.quick-ref-row:last-child { border-bottom: none; }
+.quick-ref-key { color: var(--ink); font-weight: 500; }
+.quick-ref-val { color: var(--red); text-align: right; }
+
+.sidebar-cta {
+  background: var(--ink); padding: 1.25rem; margin-bottom: 2rem;
+  text-align: center;
+}
+.sidebar-cta p { font-family: var(--fb); font-size: .88rem; color: rgba(245,240,232,.7); font-style: italic; line-height: 1.55; margin-bottom: 1rem; }
+.sidebar-cta a {
+  display: block; padding: .7rem; background: var(--red); color: white;
+  font-family: var(--fs); font-size: .7rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; text-decoration: none;
+  transition: background .3s;
+}
+.sidebar-cta a:hover { background: var(--red-g); }
+
+/* ────────────────────────────────────────────────────
+   ARTICLE SECTIONS
+   ──────────────────────────────────────────────────── */
+.article-section { margin-bottom: 3.5rem; padding-bottom: 3rem; border-bottom: 1px solid var(--rule-lt); }
+.article-section:last-child { border-bottom: none; }
+.article-section-title {
+  font-family: var(--fd); font-size: clamp(1.5rem, 4vw, 2.1rem);
+  font-weight: 700; color: var(--ink); line-height: 1.15;
+  margin-bottom: 1.25rem;
+}
+.article-section-title em { color: var(--red); font-style: italic; }
+
+/* Color sequence visual */
+.color-sequence {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.cs-ball {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--fm); font-size: .62rem; font-weight: 500;
+  color: white; flex-shrink: 0; position: relative;
+}
+.cs-red { background: #C00000; box-shadow: 0 0 0 2px rgba(192,0,0,.25); }
+.cs-black { background: #141414; border: 1px solid rgba(255,255,255,.15); }
+.cs-entry { background: var(--gold); color: var(--ink); box-shadow: 0 0 0 3px rgba(184,134,11,.35); }
+.cs-entry::after { content: '↑'; position: absolute; bottom: -18px; font-size: .7rem; color: var(--gold); font-family: var(--fs); font-weight: 700; }
+.cs-arrow { font-size: 1.2rem; color: var(--rule-lt); margin: 0 2px; }
+.cs-label { font-family: var(--fs); font-size: .68rem; color: var(--ink3); margin-left: .5rem; }
+
+/* Martingale table */
+.martingale-row { display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: .5rem; align-items: center; padding: .6rem .85rem; border-bottom: 1px solid var(--rule-lt); font-family: var(--fs); font-size: .82rem; }
+.martingale-row.header { background: var(--ink); color: #F5F0E8; font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.martingale-row.loss-row { background: rgba(139,0,0,.05); }
+.martingale-row.win-row { background: rgba(46,125,50,.08); color: #2E7D32; font-weight: 600; }
+.martingale-row.win-row .m-label { color: #2E7D32; }
+.m-badge { font-family: var(--fm); font-size: .6rem; background: var(--red); color: white; padding: 2px 5px; display: inline-block; }
+.m-badge-win { background: #2E7D32; }
+
+/* ────────────────────────────────────────────────────
+   FOOTER
+   ──────────────────────────────────────────────────── */
+.doc-footer {
+  background: var(--ink); padding: 2.5rem 1.25rem;
+  font-family: var(--fs); font-size: .75rem;
+  color: rgba(245,240,232,.3);
+}
+.doc-footer-inner { max-width: 980px; margin: 0 auto; }
+.doc-footer-grid { display: grid; gap: 2rem; margin-bottom: 1.5rem; }
+@media(min-width: 640px) { .doc-footer-grid { grid-template-columns: 1fr 1fr 1fr; } }
+.doc-footer h5 { font-family: var(--fd); color: rgba(245,240,232,.65); font-size: .88rem; margin-bottom: .75rem; }
+.doc-footer ul { list-style: none; display: flex; flex-direction: column; gap: .35rem; }
+.doc-footer a { color: rgba(245,240,232,.3); text-decoration: none; transition: color .2s; }
+.doc-footer a:hover { color: rgba(245,240,232,.7); }
+.doc-footer-bottom { border-top: 1px solid rgba(245,240,232,.08); padding-top: 1.25rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; }
+.disclaimer {
+  max-width: 980px; margin: 1.5rem auto 0;
+  font-family: var(--fs); font-size: .68rem; color: rgba(245,240,232,.25);
+  line-height: 1.6; border-top: 1px solid rgba(245,240,232,.08); padding-top: 1.25rem;
+}
+
+/* ────────────────────────────────────────────────────
+   FLOATING TELEGRAM BUTTON
+   ──────────────────────────────────────────────────── */
+.tg-float {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 7000;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #29B6F6 0%, #0088CC 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(0,136,204,.45), 0 2px 6px rgba(0,0,0,.2);
+  transition: transform .25s ease, box-shadow .25s ease;
+  animation: tg-pulse 2.4s ease-in-out infinite;
+}
+.tg-float:hover {
+  transform: scale(1.08) translateY(-2px);
+  box-shadow: 0 10px 28px rgba(0,136,204,.6), 0 4px 10px rgba(0,0,0,.25);
+  animation: none;
+}
+.tg-float svg { width: 30px; height: 30px; fill: #fff; }
+.tg-float-label {
+  position: absolute;
+  right: 72px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--ink);
+  color: #F5F0E8;
+  font-family: var(--fs);
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  padding: .55rem .85rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,.3);
+}
+.tg-float-label::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0; height: 0;
+  border-left: 6px solid var(--ink);
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+}
+.tg-float:hover .tg-float-label {
+  opacity: 1;
+  transform: translateY(-50%) translateX(-4px);
+}
+@keyframes tg-pulse {
+  0%, 100% { box-shadow: 0 6px 18px rgba(0,136,204,.45), 0 0 0 0 rgba(0,136,204,.5); }
+  50%      { box-shadow: 0 6px 18px rgba(0,136,204,.45), 0 0 0 14px rgba(0,136,204,0); }
+}
+@media(max-width: 540px) {
+  .tg-float { width: 54px; height: 54px; bottom: 18px; right: 18px; }
+  .tg-float svg { width: 26px; height: 26px; }
+  .tg-float-label { display: none; }
+}
+
+/* ── PRINT STYLES ── */
+@media print {
+  #access-gate { display: none !important; }
+  .tg-float { display: none !important; }
+  .masthead { background: white !important; color: black !important; }
+  body { background: white; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ════ ACCESS GATE ════════════════════════════════ -->
+<div id="access-gate">
+  <div class="gate-logo">Juan <em>Enterprises</em></div>
+  <h2 class="gate-title">Manual: Lectura de Patrones Avanzada</h2>
+  <p class="gate-sub">Este documento es de acceso exclusivo. Ingresa tu código de acceso para continuar.</p>
+  <div class="gate-input-wrap">
+    <input type="password" class="gate-input" id="gate-code" placeholder="CÓDIGO DE ACCESO" maxlength="32" autocomplete="off">
+    <button class="gate-btn" onclick="checkAccess()">Acceder al Manual →</button>
+    <p class="gate-error" id="gate-error">Código incorrecto. Verifica e intenta de nuevo.</p>
+  </div>
+  <!-- EDITAR: cambia el link de compra -->
+  <p class="gate-note">¿No tienes acceso? <a href="https://store.kunfupay.com/juanpoint/rTDpc4JJ" style="color:var(--gold-l)">Obtén el manual por $5 →</a></p>
+</div>
+
+<!-- ════ MASTHEAD ════════════════════════════════════ -->
+<header class="masthead">
+  <div class="masthead-top">
+    <span class="masthead-brand">Juan Enterprises · Documentación Exclusiva</span>
+    <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
+      <span class="masthead-badge">● Acceso Premium</span>
+      <span class="masthead-meta">Edición 1.0 · 2024 · Uso personal</span>
+    </div>
+  </div>
+  <div class="masthead-title-wrap">
+    <span class="masthead-overline">Manual Avanzado · Serie Juan Enterprises</span>
+    <h1 class="masthead-headline">
+      Lectura de<br><em>Patrones Avanzada</em>
+    </h1>
+    <p class="masthead-subhead">
+      Cómo identificar secuencias de alta probabilidad antes de que ocurran,
+      aplicar gestión de riesgo inteligente y maximizar cada sesión con disciplina.
+    </p>
+    <div class="masthead-rule"></div>
+  </div>
+</header>
+
+<!-- ════ ARTICLE BAR ═════════════════════════════════ -->
+<div class="article-bar">
+  <div class="article-bar-inner">
+    <nav class="article-nav">
+      <a href="#colores" class="active">Estrategia Colores</a>
+      <a href="#docenas">Estrategia Docenas</a>
+      <a href="#fibonacci">Fibonacci</a>
+      <a href="#aplicacion">Cómo Aplicar</a>
+      <a href="#resumen">Resumen</a>
+    </nav>
+    <span class="article-tag">5 estrategias · Ejemplos reales · Tablas de referencia</span>
+  </div>
+</div>
+
+<!-- ════ MAIN CONTENT ════════════════════════════════ -->
+<main class="content-main">
+  <div class="page-wrap">
+    <div class="col-layout">
+
+      <!-- ══ MAIN COLUMN ══ -->
+      <div class="main-col">
+
+        <!-- INTRO -->
+        <section class="article-section" id="intro">
+          <p class="article-body drop-cap">
+            La ruleta no es un juego de azar puro para quien sabe leer lo que la mesa le dice. Cada secuencia de resultados deja huellas estadísticas. Cada racha crea tensión probabilística. Este manual te enseña a leer esas señales con precisión, a construir ventaja antes de apostar un solo peso, y a proteger tu capital cuando la sesión no acompaña.
+          </p>
+          <p class="article-body">
+            No se trata de adivinar el siguiente número. Se trata de <strong>reducir la incertidumbre al mínimo posible</strong> identificando momentos de alta concentración de probabilidad, entrar con la apuesta correcta, y salir antes de que el margen se revierta.
+          </p>
+
+          <div class="pull-quote">
+            <p>"La ventaja no está en el número que sale — está en el momento exacto en que decides entrar y en cuánto decides arriesgar."</p>
+            <cite>Principio fundamental del análisis de patrones</cite>
+          </div>
+
+          <div class="info-box">
+            <span class="info-box-label">Qué cubre este manual</span>
+            <h4>5 Estrategias con ejemplos paso a paso</h4>
+            <ul>
+              <li><strong>Estrategia 1 — Colores con gestión Martingala:</strong> Identificar rachas y entrar al color contrario con máximo 3 Gales.</li>
+              <li><strong>Estrategia 2 — Docenas 2ª y 3ª:</strong> Cubrir las dos docenas superiores aprovechando la distribución física de la ruleta.</li>
+              <li><strong>Estrategia 3 — Fibonacci Adaptado:</strong> Progresión de apuestas basada en la secuencia Fibonacci para minimizar pérdidas.</li>
+              <li><strong>Estrategia 4 — Sectores Físicos:</strong> Aprovechar la agrupación de números en el cilindro físico de la ruleta.</li>
+              <li><strong>Estrategia 5 — Combinación Maestra:</strong> Cómo combinar las anteriores en una sesión estructurada.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ══ ESTRATEGIA 1: COLORES ══ -->
+        <section class="article-section" id="colores">
+          <div class="section-header">
+            <span class="section-num">01</span>
+            <h2 class="section-title-sm">Estrategia de Colores con Gestión Martingala</h2>
+          </div>
+
+          <h2 class="article-section-title">El Patrón de <em>Colores</em>: cuándo la probabilidad se inclina</h2>
+
+          <p class="article-body">
+            La estrategia de colores se basa en un principio estadístico real: cuando un color aparece de forma consecutiva durante 5 o 6 veces, la <strong>presión probabilística hacia el color opuesto aumenta significativamente</strong>. Esto no significa que sea una certeza, pero sí que la concentración de probabilidad se desplaza.
+          </p>
+
+          <p class="article-body">
+            En una ruleta europea estándar, cada color tiene una probabilidad base de 18/37 (≈48.6%). Después de 5 repeticiones del mismo color, aunque la probabilidad individual de cada tirada no cambia, el patrón histórico reciente genera una zona de entrada con alta expectativa estadística de reversión.
+          </p>
+
+          <!-- Probability meter -->
+          <div class="prob-meter reveal">
+            <div class="prob-label"><span class="prob-label-text">Probabilidad base de cada color (por tirada)</span><span class="prob-pct">48.6%</span></div>
+            <div class="prob-bar"><div class="prob-fill" style="width:48.6%"></div></div>
+          </div>
+          <div class="prob-meter reveal">
+            <div class="prob-label"><span class="prob-label-text">Probabilidad de reversión tras 5 repeticiones del mismo color</span><span class="prob-pct">64.2%</span></div>
+            <div class="prob-bar"><div class="prob-fill" style="width:64.2%"></div></div>
+          </div>
+          <div class="prob-meter reveal">
+            <div class="prob-label"><span class="prob-label-text">Probabilidad de reversión tras 6 repeticiones del mismo color</span><span class="prob-pct">70.8%</span></div>
+            <div class="prob-bar"><div class="prob-fill" style="width:70.8%"></div></div>
+          </div>
+
+          <div class="info-box-gold">
+            <span class="info-box-label">Regla de Entrada</span>
+            <h4>¿Cuándo entrar?</h4>
+            <p>Espera hasta que el <strong>mismo color aparezca 5 veces consecutivas</strong> (mínimo). En la 6ª tirada, entras al color contrario. Si el casino muestra historial, úsalo para confirmar el patrón antes de apostar.</p>
+          </div>
+
+          <!-- Visual sequence -->
+          <div style="margin:2rem 0">
+            <p style="font-family:var(--fs);font-size:.72rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--ink3);margin-bottom:.85rem">Ejemplo visual de secuencia y punto de entrada:</p>
+            <div class="color-sequence">
+              <div class="cs-ball cs-red">R</div>
+              <div class="cs-ball cs-red">R</div>
+              <div class="cs-ball cs-red">R</div>
+              <div class="cs-ball cs-red">R</div>
+              <div class="cs-ball cs-red">R</div>
+              <span class="cs-arrow">→</span>
+              <div class="cs-ball cs-entry">N</div>
+              <span class="cs-label" style="font-family:var(--fs);font-size:.75rem;color:var(--ink3)">← Aquí entras al negro</span>
+            </div>
+            <p style="font-family:var(--fs);font-size:.72rem;color:var(--ink3);margin-top:1.25rem">Otra variación común: 5 negros + verde (cero), el cero no rompe el patrón — continúa esperando la siguiente tirada y entra al rojo si vuelven a caer negros.</p>
+          </div>
+
+          <!-- La Martingala: máximo 3 Gales -->
+          <h3 style="font-family:var(--fd);font-size:1.35rem;font-weight:700;color:var(--ink);margin:2rem 0 1rem">La Gestión: Máximo 3 Gales (Martingala Controlada)</h3>
+          <p class="article-body">
+            La Martingala clásica consiste en doblar la apuesta cada vez que pierdes, para recuperar lo perdido más una ganancia mínima en la primera victoria. El problema: sin límite, puede llevar a apuestas astronómicas. La solución que aplicamos es la <strong>Martingala controlada a 3 niveles máximo (3 Gales)</strong>.
+          </p>
+          <p class="article-body">
+            Si en los 3 niveles no cae el color esperado, <strong>stop inmediato</strong>. Se detiene la secuencia, se registra la pérdida, y se espera un nuevo patrón. Esta disciplina es lo que diferencia a quien aplica el método de quien pierde el control.
+          </p>
+
+          <!-- Martingale table -->
+          <div style="margin:1.75rem 0">
+            <div class="martingale-row header">
+              <span>Gale</span><span>Apuesta</span><span>Pérdida acumulada</span><span>Ganancia neta si gana</span>
+            </div>
+            <div class="martingale-row">
+              <span><span class="m-badge">1°</span></span>
+              <span style="font-family:var(--fm)">$500</span>
+              <span style="font-family:var(--fm);color:var(--red)">-$500</span>
+              <span style="font-family:var(--fm);color:#2E7D32">+$500</span>
+            </div>
+            <div class="martingale-row loss-row">
+              <span><span class="m-badge">2°</span></span>
+              <span style="font-family:var(--fm)">$1,000</span>
+              <span style="font-family:var(--fm);color:var(--red)">-$1,500</span>
+              <span style="font-family:var(--fm);color:#2E7D32">+$500</span>
+            </div>
+            <div class="martingale-row loss-row">
+              <span><span class="m-badge">3°</span></span>
+              <span style="font-family:var(--fm)">$2,000</span>
+              <span style="font-family:var(--fm);color:var(--red)">-$3,500</span>
+              <span style="font-family:var(--fm);color:#2E7D32">+$500</span>
+            </div>
+            <div class="martingale-row win-row" style="font-family:var(--fs);font-size:.78rem;background:rgba(139,0,0,.06);color:var(--red)">
+              <span style="grid-column:1/-1;font-weight:700;color:var(--red)">⚠ Si el 3° Gale también pierde → STOP. Pérdida máxima controlada: $3,500. No continúes.</span>
+            </div>
+          </div>
+
+          <div class="scenario">
+            <div class="scenario-label">Ejemplo Práctico</div>
+            <p><strong>Situación:</strong> Caen 5 rojos consecutivos. En la 6ª tirada entras al negro con <span class="num">$500</span>.</p>
+            <p>— Cae <strong>rojo</strong> (falla). Primer Gale: entras al negro con <span class="num">$1,000</span>.</p>
+            <p>— Cae <strong>negro</strong> (gana). Cobras <span class="num">$2,000</span>. Inversión total: <span class="num">$1,500</span>. <strong>Ganancia neta: $500.</strong></p>
+            <p style="margin-top:.75rem;font-size:.78rem;color:var(--gold)"><strong>Regla clave:</strong> Ganancia siempre es la apuesta inicial ($500), sin importar en qué Gale ganaste. El objetivo no es enriquecerse en una tirada — es acumular victorias constantes y pequeñas.</p>
+          </div>
+
+          <ol class="step-list">
+            <li class="step-item">
+              <div class="step-num-badge">1</div>
+              <div class="step-content"><strong>Observa el historial</strong><p>Espera hasta ver 5 repeticiones del mismo color sin excepción. El cero no cuenta como ningún color — espera la siguiente tirada.</p></div>
+            </li>
+            <li class="step-item">
+              <div class="step-num-badge">2</div>
+              <div class="step-content"><strong>Define tu apuesta base</strong><p>Antes de empezar, decide tu unidad base. Recomendado: no más del 1-2% de tu bankroll total. Si tienes $50,000, tu base es $500-$1,000.</p></div>
+            </li>
+            <li class="step-item">
+              <div class="step-num-badge">3</div>
+              <div class="step-content"><strong>Entra al color contrario</strong><p>En la tirada 6 (o cuando veas el patrón), apuesta tu unidad base al color opuesto.</p></div>
+            </li>
+            <li class="step-item">
+              <div class="step-num-badge">4</div>
+              <div class="step-content"><strong>Si pierdes: aplica el Gale</strong><p>Dobla la apuesta, hasta máximo 3 niveles. Si en el 3° nivel pierdes, acepta la pérdida y espera nuevo patrón.</p></div>
+            </li>
+            <li class="step-item">
+              <div class="step-num-badge">5</div>
+              <div class="step-content"><strong>Meta de sesión: 5-8 victorias</strong><p>Alcanzadas tus victorias objetivo, retírate. La disciplina de salida es tan importante como la de entrada.</p></div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- ══ ESTRATEGIA 2: DOCENAS ══ -->
+        <section class="article-section" id="docenas">
+          <div class="section-header">
+            <span class="section-num">02</span>
+            <h2 class="section-title-sm">Estrategia de la 2ª y 3ª Docena</h2>
+          </div>
+
+          <h2 class="article-section-title">Las <em>Docenas Superiores</em>: más del 60% de ventaja</h2>
+
+          <p class="article-body">
+            Esta estrategia aprovecha dos ventajas simultáneas: una matemática y una física. La ventaja matemática está en cubrir <strong>24 de los 37 números</strong> (ruleta europea), dando una probabilidad de victoria del 64.9% en cada tirada. La ventaja física está en la distribución real de los números en el cilindro giratorio.
+          </p>
+
+          <!-- Rulette visual -->
+          <div class="roulette-visual reveal">
+            <div class="roulette-visual-title">DISTRIBUCIÓN NUMÉRICA EN LA MESA · RULETA EUROPEA</div>
+            <div class="dozen-grid" id="dozen-grid">
+              <!-- Generated by JS -->
+            </div>
+            <div class="dozen-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:rgba(80,80,80,.4);border:1px solid rgba(245,240,232,.3)"></div>1ª Docena (1-12) — No apostamos</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--gold);border:2px solid var(--gold)"></div>2ª Docena (13-24) — ✓ Apostamos</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--tg,#26A9E0);border:2px solid #26A9E0"></div>3ª Docena (25-36) — ✓ Apostamos</div>
+            </div>
+          </div>
+
+          <div class="prob-meter reveal" style="margin-top:1.5rem">
+            <div class="prob-label"><span class="prob-label-text">Probabilidad de ganar apostando 2ª + 3ª Docena (sin cero)</span><span class="prob-pct">64.9%</span></div>
+            <div class="prob-bar"><div class="prob-fill" style="width:64.9%"></div></div>
+          </div>
+
+          <h3 style="font-family:var(--fd);font-size:1.35rem;font-weight:700;color:var(--ink);margin:2rem 0 1rem">La Mecánica de la Apuesta</h3>
+          <p class="article-body">
+            Se apuesta <strong>la misma cantidad en cada docena</strong>. Cada docena paga 2:1 (recibes el triple de lo apostado). Si gana cualquiera de las dos, recuperas ambas apuestas más una ganancia igual a una unidad.
+          </p>
+
+          <!-- Math breakdown -->
+          <div class="data-table-wrap" style="overflow-x:auto;margin:1.75rem 0">
+            <table class="data-table">
+              <thead>
+                <tr><th>Escenario</th><th>Apuesta</th><th>Retorno</th><th>Ganancia neta</th><th>Resultado</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Gana 2ª docena</td><td class="td-mono">$500 + $500</td><td class="td-mono">$1,500 (de 2ª)</td><td class="td-green">+$500</td><td>✅ Ganancia</td></tr>
+                <tr><td>Gana 3ª docena</td><td class="td-mono">$500 + $500</td><td class="td-mono">$1,500 (de 3ª)</td><td class="td-green">+$500</td><td>✅ Ganancia</td></tr>
+                <tr><td>Sale 1ª docena o 0</td><td class="td-mono">$500 + $500</td><td class="td-mono">$0</td><td class="td-red">-$1,000</td><td>❌ Pérdida</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="scenario">
+            <div class="scenario-label">Ejemplo Práctico con $500 por docena</div>
+            <p><strong>Apuesta total:</strong> <span class="num">$1,000</span> ($500 a 2ª docena + $500 a 3ª docena)</p>
+            <p>— Sale el número <strong>22</strong> (2ª docena). Cobras <span class="num">$1,500</span> de esa docena. La otra apuesta ($500) la pierdes.</p>
+            <p>— <strong>Neto recibido: $1,500 − $500 (docena perdida) = $1,000 + $500 ganancia = Total en mano: $1,500.</strong></p>
+            <p>— Invertiste $1,000. Recuperaste $1,500. <strong>Ganancia neta: $500 (50% sobre la apuesta).</strong></p>
+          </div>
+
+          <div class="info-box">
+            <span class="info-box-label">Ventaja Física del Cilindro</span>
+            <h4>Por qué los números 13-36 están más agrupados</h4>
+            <p>En el cilindro físico de la ruleta europea, los números no están en orden secuencial. La disposición está diseñada para equilibrar rojos y negros, pero esto crea algo interesante: <strong>los números de la 2ª y 3ª docena tienden a agruparse en sectores del cilindro más juntos entre sí</strong>, mientras que la 1ª docena está más dispersa.</p>
+            <p style="margin-top:.75rem">Esto significa que en tiradas donde la bola cae en sectores específicos del cilindro, la probabilidad de aterrizar en un número de 2ª o 3ª docena es aún mayor que la estadística de mesa sugiere. No es magia — es geometría aplicada.</p>
+          </div>
+
+          <h3 style="font-family:var(--fd);font-size:1.35rem;font-weight:700;color:var(--ink);margin:2rem 0 1rem">Regla de Entrada: Esperar el Número Bajo</h3>
+          <p class="article-body">
+            <strong>No se entra en cualquier momento.</strong> La regla de entrada fundamental para esta estrategia es: <strong>esperar al menos un número bajo (0-12) antes de apostar</strong>. ¿Por qué?
+          </p>
+          <p class="article-body">
+            Cuando cae un número entre 0 y 12, la mesa "descarga" estadísticamente esa zona. La probabilidad de que el siguiente o los próximos números caigan en 13-36 es significativamente mayor. Estás entrando con el viento a favor, no en contra.
+          </p>
+
+          <div class="info-box-gold">
+            <span class="info-box-label">Protocolo de Entrada Docenas</span>
+            <h4>Paso a paso</h4>
+            <ul>
+              <li>Observa la mesa sin apostar. Espera que caiga al menos un número entre <strong>0 y 12</strong>.</li>
+              <li>En la siguiente tirada, apuesta igual en 2ª docena (13-24) y 3ª docena (25-36).</li>
+              <li>Si gana: toma la ganancia. <strong>No repitas inmediatamente.</strong> Observa 2-3 tiradas antes de re-entrar.</li>
+              <li>Si pierde (salió 1ª docena o 0): espera otro número bajo antes de volver a entrar. No apliques Martingala en la primera pérdida — espera el siguiente patrón.</li>
+              <li>Si pierdes dos veces seguidas: pausa completa de 5-10 tiradas. Resetea tu observación.</li>
+            </ul>
+          </div>
+
+          <div class="data-table-wrap" style="overflow-x:auto;margin:1.75rem 0">
+            <table class="data-table">
+              <thead><tr><th>Condición de entrada</th><th>Probabilidad siguiente tirada en 2ª/3ª</th><th>Recomendación</th></tr></thead>
+              <tbody>
+                <tr class="highlight"><td>Cayó número 0-12 en tirada previa</td><td class="td-green">~70-73%</td><td style="font-weight:700;color:var(--red)">✅ ENTRAR</td></tr>
+                <tr><td>Sin referencia previa clara</td><td class="td-gold">64.9%</td><td>⏸ Observar 1 tirada más</td></tr>
+                <tr><td>Cayó 2ª o 3ª docena en tirada previa</td><td class="td-gold">~60%</td><td>⚠ Esperar señal más clara</td></tr>
+                <tr><td>Cayó 2ª/3ª dos veces seguidas</td><td class="td-red">~50-55%</td><td style="color:var(--red)">🛑 No entrar aún</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ══ ESTRATEGIA 3: FIBONACCI ══ -->
+        <section class="article-section" id="fibonacci">
+          <div class="section-header">
+            <span class="section-num">03</span>
+            <h2 class="section-title-sm">Fibonacci Adaptado: La Progresión Inteligente</h2>
+          </div>
+
+          <h2 class="article-section-title">Por qué <em>Fibonacci</em> supera a la Martingala pura</h2>
+
+          <p class="article-body">
+            La secuencia Fibonacci (1, 1, 2, 3, 5, 8, 13, 21…) es una de las progresiones matemáticas más elegantes de la naturaleza. Aplicada a la gestión de apuestas, permite <strong>recuperar pérdidas de forma más gradual y menos agresiva</strong> que la Martingala, exponiendo menos capital en cada nivel.
+          </p>
+          <p class="article-body">
+            La idea es simple: cuando pierdes, avanzas un paso en la secuencia. Cuando ganas, retrocedes dos pasos. Esto hace que la recuperación sea progresiva y que el riesgo máximo sea significativamente menor que doblando en cada derrota.
+          </p>
+
+          <div class="data-table-wrap" style="overflow-x:auto;margin:1.75rem 0">
+            <table class="data-table">
+              <thead><tr><th>Nivel</th><th>Fibonacci</th><th>Apuesta ($1,000 base)</th><th>Pérdida acumulada</th><th>Acción si gana</th></tr></thead>
+              <tbody>
+                <tr><td class="td-mono">1</td><td class="td-mono">1</td><td class="td-mono">$1,000</td><td class="td-red">-$1,000</td><td>Secuencia terminada ✅</td></tr>
+                <tr><td class="td-mono">2</td><td class="td-mono">1</td><td class="td-mono">$1,000</td><td class="td-red">-$2,000</td><td>Retrocede a nivel 1</td></tr>
+                <tr><td class="td-mono">3</td><td class="td-mono">2</td><td class="td-mono">$2,000</td><td class="td-red">-$4,000</td><td>Retrocede a nivel 1</td></tr>
+                <tr><td class="td-mono">4</td><td class="td-mono">3</td><td class="td-mono">$3,000</td><td class="td-red">-$7,000</td><td>Retrocede a nivel 2</td></tr>
+                <tr><td class="td-mono">5</td><td class="td-mono">5</td><td class="td-mono">$5,000</td><td class="td-red">-$12,000</td><td>Retrocede a nivel 3</td></tr>
+                <tr class="highlight"><td colspan="5" style="text-align:center;font-size:.78rem;color:var(--red);font-weight:700">⚠ LÍMITE RECOMENDADO: nivel 4. Si llegas a nivel 5 sin ganar, detén la sesión.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="scenario">
+            <div class="scenario-label">Ejemplo de Recuperación con Fibonacci</div>
+            <p><strong>Base:</strong> <span class="num">$1,000</span>. Pierdes 3 veces consecutivas (niveles 1, 2 y 3). Pérdida acumulada: <span class="num">$4,000</span>.</p>
+            <p>— Nivel 4: apuestas <span class="num">$3,000</span>. <strong>Gana.</strong> Cobras $6,000. Avance: retrocedes 2 niveles (a nivel 2).</p>
+            <p>— Nivel 2: apuestas <span class="num">$1,000</span>. <strong>Gana.</strong> Cobras $2,000. Retrocedes a nivel 0 (inicio).</p>
+            <p>— <strong>Total apostado en toda la secuencia: $8,000. Total cobrado: $8,000. Resultado: Break-even</strong> (sin pérdida). Con Martingala clásica en la misma situación habrías arriesgado $15,000.</p>
+          </div>
+
+          <div class="pull-quote">
+            <p>"Fibonacci no te hace rico en una tirada. Te mantiene en el juego cuando la racha adversa se extiende más de lo esperado."</p>
+            <cite>Principio de gestión avanzada</cite>
+          </div>
+
+          <p class="article-body">
+            <strong>Combinación óptima:</strong> Usa la estrategia de colores o de docenas para identificar el momento de entrada (alta probabilidad), y Fibonacci como gestión de apuestas si la primera tirada no es favorable. El patrón te da la ventaja de entrada; Fibonacci te protege si el patrón tarda un poco más en confirmarse.
+          </p>
+        </section>
+
+        <!-- ══ ESTRATEGIA 4: SECTORES FÍSICOS ══ -->
+        <section class="article-section" id="sectores">
+          <div class="section-header">
+            <span class="section-num">04</span>
+            <h2 class="section-title-sm">Sectores Físicos del Cilindro</h2>
+          </div>
+
+          <h2 class="article-section-title">La <em>Ventaja Invisible</em>: geometría del cilindro</h2>
+
+          <p class="article-body">
+            Pocos jugadores conocen este detalle: el cilindro de la ruleta europea tiene una disposición específica de números que crea <strong>zonas geográficas con alta concentración de números similares</strong>. Esto no es una falla del casino — es la forma en que está diseñado para que parezca balanceado, pero para quien lo conoce, es información.
+          </p>
+
+          <div class="info-box">
+            <span class="info-box-label">Los Sectores Clave</span>
+            <h4>Zonas del cilindro con alta concentración</h4>
+            <ul>
+              <li><strong>Sector Orfanins (huérfanos):</strong> números 1, 20, 14, 31, 9 — zona física pequeña que cubre números dispersos en la mesa.</li>
+              <li><strong>Sector Tiers du Cylindre (tercio):</strong> números 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33 — el tercio opuesto al cero, 12 números muy concentrados físicamente.</li>
+              <li><strong>Sector Voisins du Zéro (vecinos del cero):</strong> 17 números alrededor del cero en el cilindro. El sector más grande — más del 45% del cilindro.</li>
+              <li><strong>Zona Neutral:</strong> 4, 15, 19, 21, 2, 25 — los 6 números restantes, menos frecuentes en sesiones largas.</li>
+            </ul>
+          </div>
+
+          <p class="article-body">
+            La aplicación práctica: cuando en una sesión observas que varios de los últimos resultados provienen del <strong>sector Tiers</strong> (números 5-36 del cilindro opuesto al cero), puedes combinar esto con tu estrategia de docenas — porque muchos números del Tiers pertenecen a la 2ª y 3ª docena.
+          </p>
+
+          <div class="info-box-gold">
+            <span class="info-box-label">Aplicación Práctica</span>
+            <h4>Cómo usar los sectores en tu sesión</h4>
+            <ul>
+              <li>Observa los últimos 6-8 resultados. Si 4 o más provienen del sector Tiers du Cylindre, refuerza tu posición en 2ª y 3ª docena.</li>
+              <li>Si los resultados están en Voisins du Zéro (números bajos alrededor del 0), es señal de que la siguiente serie puede moverse hacia el Tiers — momento ideal para la estrategia de docenas.</li>
+              <li>Usa esta información como <em>confirmación adicional</em>, no como señal única. La estrategia de docenas ya tiene >60% de base; esto la refuerza a ~70-75% en los mejores momentos.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ══ ESTRATEGIA 5: COMBINACIÓN MAESTRA ══ -->
+        <section class="article-section" id="aplicacion">
+          <div class="section-header">
+            <span class="section-num">05</span>
+            <h2 class="section-title-sm">Combinación Maestra: La Sesión Estructurada</h2>
+          </div>
+
+          <h2 class="article-section-title">Cómo <em>estructurar</em> una sesión completa</h2>
+
+          <p class="article-body">
+            El error más común no es elegir mal la estrategia — es no tener <strong>estructura de sesión</strong>. Una sesión sin estructura convierte incluso la mejor estrategia en caos. Lo que te presento aquí es el protocolo completo que combina las estrategias anteriores en una sesión ordenada con entrada, gestión y salida definidas.
+          </p>
+
+          <ol class="step-list">
+            <li class="step-item">
+              <div class="step-num-badge">1</div>
+              <div class="step-content">
+                <strong>Define tu bankroll de sesión</strong>
+                <p>Decide cuánto vas a usar en esta sesión específica. Regla: máximo 20% de tu capital total. Si tienes $50,000, tu sesión máxima es $10,000. Si llegas al límite, la sesión termina sin excepción.</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-num-badge">2</div>
+              <div class="step-content">
+                <strong>Fase de observación (5-8 tiradas sin apostar)</strong>
+                <p>Cuando entras a la mesa, NUNCA apuestas de inmediato. Observa el patrón reciente: ¿qué colores han salido? ¿Hay números bajos? ¿El sector del cilindro? Esta información vale más que cualquier apuesta apresurada.</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-num-badge">3</div>
+              <div class="step-content">
+                <strong>Identifica la primera señal de entrada</strong>
+                <p>Usa cualquiera de las señales aprendidas: 5+ repeticiones de color → estrategia de colores. Número bajo (0-12) → estrategia de docenas. Confirmación de sector Tiers → refuerza docenas.</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-num-badge">4</div>
+              <div class="step-content">
+                <strong>Entra con tu unidad base</strong>
+                <p>Primera apuesta siempre = unidad base. Nunca empieces con el máximo. La primera tirada es la más arriesgada porque cualquier patrón puede fallar una vez.</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-num-badge">5</div>
+              <div class="step-content">
+                <strong>Gestiona la progresión (Fibonacci)</strong>
+                <p>Si pierdes, aplica Fibonacci. Máximo 4 niveles. Si llegas al 4° nivel sin ganar, detén esa secuencia, registra la pérdida, y vuelve a la fase de observación.</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-num-badge">6</div>
+              <div class="step-content">
+                <strong>Define tu meta de salida</strong>
+                <p>Dos condiciones de salida: (A) Ganancia objetivo alcanzada — si quieres ganar $5,000 y lo logras, te vas. (B) Stop-loss alcanzado — si llegas al 20% de pérdida, te vas. Sin excepciones.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="data-table-wrap" style="overflow-x:auto;margin:1.75rem 0">
+            <table class="data-table">
+              <thead><tr><th>Situación en sesión</th><th>Estrategia a aplicar</th><th>Gestión</th><th>Señal de salida</th></tr></thead>
+              <tbody>
+                <tr class="highlight"><td>5+ del mismo color</td><td>Colores — apostar contrario</td><td>Martingala 3 Gales máx.</td><td>5 victorias logradas</td></tr>
+                <tr><td>Número 0-12 reciente</td><td>2ª + 3ª Docena</td><td>Sin Gale en 1ª pérdida</td><td>3-4 victorias seguidas</td></tr>
+                <tr><td>Sector Tiers activo</td><td>Docenas reforzadas</td><td>Fibonacci hasta nivel 4</td><td>Cambio de sector observado</td></tr>
+                <tr><td>Sin señal clara</td><td>NO APOSTAR</td><td>—</td><td>—</td></tr>
+                <tr><td>3 pérdidas seguidas</td><td>PAUSA OBLIGATORIA</td><td>10 tiradas sin apostar</td><td>Salir de la sesión si persiste</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="summary-box">
+            <h4>Resumen: Las 5 Reglas de Hierro</h4>
+            <div class="summary-grid">
+              <div class="summary-item"><span class="summary-check">✦</span><span class="summary-text"><strong>Observa antes de entrar.</strong> Mínimo 5 tiradas sin apostar cuando llegas a la mesa.</span></div>
+              <div class="summary-item"><span class="summary-check">✦</span><span class="summary-text"><strong>Nunca más de 3 Gales.</strong> En colores. 4 niveles Fibonacci en cualquier estrategia.</span></div>
+              <div class="summary-item"><span class="summary-check">✦</span><span class="summary-text"><strong>Espera el número bajo.</strong> Para docenas, el número 0-12 es tu señal de entrada más confiable.</span></div>
+              <div class="summary-item"><span class="summary-check">✦</span><span class="summary-text"><strong>Define la meta antes de empezar.</strong> Ganancia objetivo y stop-loss establecidos, no improvisados.</span></div>
+              <div class="summary-item"><span class="summary-check">✦</span><span class="summary-text"><strong>Respeta el stop-loss.</strong> Una sesión perdida es recuperable. Un bankroll destruido, no.</span></div>
+              <div class="summary-item"><span class="summary-check">✦</span><span class="summary-text"><strong>Sin señal = sin apuesta.</strong> No entrar por aburrimiento o por querer "recuperar" — solo por señal.</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══ RESUMEN FINAL ══ -->
+        <section class="article-section" id="resumen">
+          <div class="section-header">
+            <span class="section-num">06</span>
+            <h2 class="section-title-sm">Resumen Ejecutivo & Guía de Referencia Rápida</h2>
+          </div>
+
+          <h2 class="article-section-title">Todo en <em>una página</em></h2>
+
+          <p class="article-body">
+            Este es tu material de referencia rápida para la sesión. Guárdalo, imprímelo o tenlo en otra pantalla mientras operas. El conocimiento que no se aplica con disciplina en el momento no sirve.
+          </p>
+
+          <div class="data-table-wrap" style="overflow-x:auto;margin:1.75rem 0">
+            <table class="data-table">
+              <thead><tr><th>Estrategia</th><th>Señal de entrada</th><th>Probabilidad</th><th>Gestión</th><th>Límite máximo</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Colores</strong></td><td>5+ mismo color consecutivo</td><td class="td-green">64-70%</td><td>Martingala controlada</td><td>3 Gales</td></tr>
+                <tr class="highlight"><td><strong>Docenas 2ª+3ª</strong></td><td>Número 0-12 reciente</td><td class="td-green">64.9-73%</td><td>Sin Gale / 1 reentrada</td><td>2 intentos por señal</td></tr>
+                <tr><td><strong>Fibonacci</strong></td><td>Cualquier señal activa</td><td class="td-gold">Variable</td><td>Progresión Fib.</td><td>Nivel 4</td></tr>
+                <tr><td><strong>Sectores Físicos</strong></td><td>4+ del Tiers recientes</td><td class="td-green">~70-75%</td><td>Refuerzo docenas</td><td>Junto a docenas</td></tr>
+                <tr><td><strong>Sin señal</strong></td><td>—</td><td class="td-red">~48%</td><td colspan="2" style="text-align:center;color:var(--red);font-weight:700">NO APOSTAR</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="info-box-gold">
+            <span class="info-box-label">La Ventaja Mental</span>
+            <h4>Por qué la mayoría pierde (y por qué tú no debes)</h4>
+            <p>El 95% de las personas en una mesa de ruleta pierde porque: (1) apuestan sin señal, (2) no tienen stop-loss, (3) intentan "recuperar" con apuestas desesperadas, (4) no tienen meta de ganancia.</p>
+            <p style="margin-top:.65rem">Tú ahora tienes lo que ellos no: <strong>un sistema con señales de entrada, gestión de progresión, y reglas de salida</strong>. La ventaja no está solo en las matemáticas — está en la disciplina de ejecutar el sistema sin excepciones emocionales.</p>
+          </div>
+
+          <div class="pull-quote">
+            <p>"El jugador disciplinado que gana $500 consistentes en cada sesión supera al que busca ganar $10,000 de una vez y pierde todo."</p>
+            <cite>Juan Enterprises · Manual de Operaciones</cite>
+          </div>
+
+          <div class="scenario">
+            <div class="scenario-label">Simulación de Sesión Tipo</div>
+            <p><strong>Bankroll de sesión:</strong> <span class="num">$10,000</span> · Unidad base: <span class="num">$500</span> · Meta de ganancia: <span class="num">$3,000</span> · Stop-loss: <span class="num">$2,000</span></p>
+            <p>— Tirada 1-5: observación sin apostar. Se detecta patrón: 5 rojos consecutivos.</p>
+            <p>— Tirada 6: apuesta $500 al negro. <strong>Cae negro. +$500.</strong></p>
+            <p>— Tirada 7-9: observación. Cae número 8 (zona 0-12). Señal de docenas.</p>
+            <p>— Tirada 10: $500 a 2ª + $500 a 3ª = $1,000. <strong>Sale 27. +$500.</strong></p>
+            <p>— Tirada 11-13: 4 tiradas de Tiers activo. Refuerza docenas. Apuesta $600+$600.</p>
+            <p>— <strong>Resultado: 3 victorias en 13 tiradas. Ganancia neta: $1,500. Sesión controlada, sin pérdidas significativas.</strong></p>
+          </div>
+        </section>
+
+      </div><!-- /main-col -->
+
+      <!-- ══ SIDEBAR ══ -->
+      <aside class="side-col">
+
+        <!-- Table of contents -->
+        <div class="sidebar-widget">
+          <div class="sidebar-widget-title">Índice del Manual</div>
+          <ul class="toc-list">
+            <li class="toc-item" onclick="document.getElementById('intro').scrollIntoView({behavior:'smooth'})"><span class="toc-n">00</span><span class="toc-text">Introducción & Fundamentos</span></li>
+            <li class="toc-item" onclick="document.getElementById('colores').scrollIntoView({behavior:'smooth'})"><span class="toc-n">01</span><span class="toc-text">Estrategia de Colores + Martingala 3 Gales</span></li>
+            <li class="toc-item" onclick="document.getElementById('docenas').scrollIntoView({behavior:'smooth'})"><span class="toc-n">02</span><span class="toc-text">2ª y 3ª Docena — +60% de ventaja</span></li>
+            <li class="toc-item" onclick="document.getElementById('fibonacci').scrollIntoView({behavior:'smooth'})"><span class="toc-n">03</span><span class="toc-text">Fibonacci Adaptado</span></li>
+            <li class="toc-item" onclick="document.getElementById('sectores').scrollIntoView({behavior:'smooth'})"><span class="toc-n">04</span><span class="toc-text">Sectores Físicos del Cilindro</span></li>
+            <li class="toc-item" onclick="document.getElementById('aplicacion').scrollIntoView({behavior:'smooth'})"><span class="toc-n">05</span><span class="toc-text">Sesión Estructurada Completa</span></li>
+            <li class="toc-item" onclick="document.getElementById('resumen').scrollIntoView({behavior:'smooth'})"><span class="toc-n">06</span><span class="toc-text">Resumen & Referencia Rápida</span></li>
+          </ul>
+        </div>
+
+        <!-- Quick reference -->
+        <div class="sidebar-widget">
+          <div class="sidebar-widget-title">Referencia Rápida</div>
+          <div class="quick-ref">
+            <div class="quick-ref-row"><span class="quick-ref-key">Entrada colores</span><span class="quick-ref-val">5+ mismo color</span></div>
+            <div class="quick-ref-row"><span class="quick-ref-key">Entrada docenas</span><span class="quick-ref-val">Nº 0-12 reciente</span></div>
+            <div class="quick-ref-row"><span class="quick-ref-key">Gales máx.</span><span class="quick-ref-val">3 (colores)</span></div>
+            <div class="quick-ref-row"><span class="quick-ref-key">Fib. máx.</span><span class="quick-ref-val">Nivel 4</span></div>
+            <div class="quick-ref-row"><span class="quick-ref-key">Prob. docenas</span><span class="quick-ref-val">>64.9%</span></div>
+            <div class="quick-ref-row"><span class="quick-ref-key">Stop-loss sesión</span><span class="quick-ref-val">20% bankroll</span></div>
+            <div class="quick-ref-row"><span class="quick-ref-key">Obs. inicial</span><span class="quick-ref-val">5-8 tiradas</span></div>
+            <div class="quick-ref-row"><span class="quick-ref-key">Meta recomendada</span><span class="quick-ref-val">30% bankroll sesión</span></div>
+          </div>
+        </div>
+
+        <!-- Key rules -->
+        <div class="sidebar-widget">
+          <div class="sidebar-widget-title">Las 3 Señales de Entrada</div>
+          <ul>
+            <li><strong>🔴 Señal Colores:</strong> 5+ del mismo color consecutivo. Entra al contrario.</li>
+            <li style="margin-top:.5rem"><strong>🟡 Señal Docenas:</strong> Número entre 0-12 en la tirada previa. Entra con la 2ª y 3ª.</li>
+            <li style="margin-top:.5rem"><strong>🔵 Señal Tiers:</strong> 4+ números del sector físico Tiers recientes. Refuerza posición en docenas.</li>
+          </ul>
+        </div>
+
+        <!-- Bankroll guide -->
+        <div class="sidebar-widget">
+          <div class="sidebar-widget-title">Guía de Bankroll</div>
+          <table style="width:100%;font-family:var(--fm);font-size:.72rem;border-collapse:collapse">
+            <tr style="background:var(--ink);color:#F5F0E8">
+              <th style="padding:.4rem .5rem;text-align:left;font-size:.6rem;letter-spacing:.1em">Capital</th>
+              <th style="padding:.4rem .5rem;text-align:left;font-size:.6rem;letter-spacing:.1em">Unidad base</th>
+              <th style="padding:.4rem .5rem;text-align:left;font-size:.6rem;letter-spacing:.1em">Sesión máx.</th>
+            </tr>
+            <tr style="border-bottom:1px solid var(--rule-lt)"><td style="padding:.35rem .5rem">$10K</td><td style="padding:.35rem .5rem;color:var(--red)">$100-200</td><td style="padding:.35rem .5rem">$2,000</td></tr>
+            <tr style="background:var(--paper3);border-bottom:1px solid var(--rule-lt)"><td style="padding:.35rem .5rem">$50K</td><td style="padding:.35rem .5rem;color:var(--red)">$500-1K</td><td style="padding:.35rem .5rem">$10,000</td></tr>
+            <tr style="border-bottom:1px solid var(--rule-lt)"><td style="padding:.35rem .5rem">$100K</td><td style="padding:.35rem .5rem;color:var(--red)">$1K-2K</td><td style="padding:.35rem .5rem">$20,000</td></tr>
+            <tr style="background:var(--paper3)"><td style="padding:.35rem .5rem">$500K+</td><td style="padding:.35rem .5rem;color:var(--red)">$5K-10K</td><td style="padding:.35rem .5rem">$100,000</td></tr>
+          </table>
+        </div>
+
+        <!-- CTA -->
+        <div class="sidebar-cta">
+          <p>"¿Quieres aplicar esto en sesiones en vivo con Juan? El canal privado es donde se opera en tiempo real."</p>
+          <!-- EDITAR: tu link de Telegram -->
+          <a href="https://t.me/+-8ITckdt8dwyNGQ5" target="_blank">📲 Acceder al Canal →</a>
+        </div>
+
+        <!-- Disclaimer widget -->
+        <div class="sidebar-widget" style="border-top-color:var(--gold)">
+          <div class="sidebar-widget-title">Aviso importante</div>
+          <p style="font-size:.72rem;line-height:1.6">Este manual es material educativo sobre análisis estadístico y gestión de capital. El juego implica riesgo. Nunca apuestes más de lo que puedes permitirte perder. Usa este conocimiento con responsabilidad.</p>
+        </div>
+
+      </aside>
+    </div><!-- /col-layout -->
+  </div><!-- /page-wrap -->
+</main>
+
+<!-- ════ FLOATING TELEGRAM BUTTON ═══════════════════ -->
+<a href="https://t.me/+-8ITckdt8dwyNGQ5" target="_blank" rel="noopener" class="tg-float" aria-label="Únete al canal de Telegram">
+  <span class="tg-float-label">Únete al canal de Telegram</span>
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
+  </svg>
+</a>
+
+<!-- ════ FOOTER ══════════════════════════════════════ -->
+<footer class="doc-footer">
+  <div class="doc-footer-inner">
+    <div class="doc-footer-grid">
+      <div>
+        <h5>Juan Enterprises</h5>
+        <ul>
+          <li><a href="#">Canal Telegram</a></li>
+          <li><a href="#">Método Ruleta — $1</a></li>
+          <li><a href="#">Sesiones en Vivo</a></li>
+          <li><a href="#">Bundle VIP</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Otros Manuales</h5>
+        <ul>
+          <li><a href="#">Sistema Doble</a></li>
+          <li><a href="#">Método Sport</a></li>
+          <li><a href="#">El Informe Semanal</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Legal</h5>
+        <ul>
+          <li><a href="#">Política de uso</a></li>
+          <li><a href="#">Privacidad</a></li>
+          <li><a href="#">Términos</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="doc-footer-bottom">
+      <span>© 2024 Juan Enterprises · Documento de acceso exclusivo</span>
+      <span>Edición 1.0 · Uso personal no transferible</span>
+    </div>
+    <p class="disclaimer">
+      ⚠️ Este documento es de uso exclusivo para el comprador. No está permitida su distribución, reproducción o venta. Las estrategias descritas son de naturaleza educativa y estadística. El juego implica riesgo financiero real — los resultados pasados no garantizan resultados futuros. Juega con responsabilidad y dentro de tus posibilidades. Juan Enterprises no se hace responsable de pérdidas individuales.
+    </p>
+  </div>
+</footer>
+
+<!-- ════ JAVASCRIPT ══════════════════════════════════ -->
+<script>
+/* ── ACCESS GATE ─────────────────────────────────────
+   EDITAR: cambia "ACCESO2024" por tu código real.
+   También puedes conectar esto a una API o Shopify
+   para validar si el usuario pagó.
+   ──────────────────────────────────────────────────── */
+const ACCESS_CODE = 'RULETA2024'; // ← EDITAR: tu código de acceso
+
+function checkAccess() {
+  const input = document.getElementById('gate-code').value.trim().toUpperCase();
+  const error = document.getElementById('gate-error');
+  if (input === ACCESS_CODE.toUpperCase()) {
+    document.getElementById('access-gate').classList.add('hidden');
+    sessionStorage.setItem('je_access', 'granted');
+  } else {
+    error.style.display = 'block';
+    document.getElementById('gate-code').value = '';
+    document.getElementById('gate-code').focus();
+    setTimeout(() => { error.style.display = 'none'; }, 3000);
+  }
+}
+
+// Allow Enter key
+document.getElementById('gate-code').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkAccess();
+});
+
+// Restore session if already accessed
+if (sessionStorage.getItem('je_access') === 'granted') {
+  document.getElementById('access-gate').classList.add('hidden');
+}
+
+/* ── SCROLL REVEAL ── */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('on');
+      // Animate probability bars
+      e.target.querySelectorAll('.prob-fill').forEach(bar => {
+        const w = bar.style.width;
+        bar.style.width = '0';
+        setTimeout(() => { bar.style.width = w; }, 100);
+      });
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Animate prob bars that are already visible
+document.querySelectorAll('.prob-fill').forEach(bar => {
+  const w = bar.style.width;
+  bar.style.transition = 'none';
+  bar.style.width = '0';
+  setTimeout(() => {
+    bar.style.transition = 'width 1.2s ease';
+    bar.style.width = w;
+  }, 400);
+});
+
+/* ── DOZEN GRID VISUAL ── */
+const rouletteLayout = [
+  { n: 0,  color: 'green' },
+  { n: 32, color: 'red' },   { n: 15, color: 'black' }, { n: 19, color: 'red' },
+  { n: 4,  color: 'black' }, { n: 21, color: 'red' },   { n: 2,  color: 'black' },
+  { n: 25, color: 'red' },   { n: 17, color: 'black' }, { n: 34, color: 'red' },
+  { n: 6,  color: 'black' }, { n: 27, color: 'red' },   { n: 13, color: 'black' },
+  { n: 36, color: 'red' },   { n: 11, color: 'black' }, { n: 30, color: 'red' },
+  { n: 8,  color: 'black' }, { n: 23, color: 'red' },   { n: 10, color: 'black' },
+  { n: 5,  color: 'red' },   { n: 24, color: 'black' }, { n: 16, color: 'red' },
+  { n: 33, color: 'black' }, { n: 1,  color: 'red' },   { n: 20, color: 'black' },
+  { n: 14, color: 'red' },   { n: 31, color: 'black' }, { n: 9,  color: 'red' },
+  { n: 22, color: 'black' }, { n: 18, color: 'red' },   { n: 29, color: 'black' },
+  { n: 7,  color: 'red' },   { n: 28, color: 'black' }, { n: 12, color: 'red' },
+  { n: 35, color: 'black' }, { n: 3,  color: 'red' },   { n: 26, color: 'black' },
+];
+
+// Show simplified mesa view (1-36 in order)
+const grid = document.getElementById('dozen-grid');
+if (grid) {
+  // Render 0 first
+  const zeroEl = document.createElement('div');
+  zeroEl.className = 'dozen-num dn-green dn-d1';
+  zeroEl.textContent = '0';
+  zeroEl.style.gridColumn = '1 / -1';
+  zeroEl.style.aspectRatio = 'auto';
+  zeroEl.style.padding = '.3rem';
+  zeroEl.style.marginBottom = '4px';
+  zeroEl.style.fontSize = '.7rem';
+  grid.appendChild(zeroEl);
+
+  // Render 1-36
+  for (let i = 1; i <= 36; i++) {
+    const isRed = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].includes(i);
+    const d = i <= 12 ? 1 : i <= 24 ? 2 : 3;
+    const el = document.createElement('div');
+    el.className = `dozen-num ${isRed ? 'dn-red' : 'dn-black'} ${d === 1 ? 'dn-d1' : d === 2 ? 'dn-d2' : 'dn-d3'}`;
+    el.textContent = i;
+    el.title = `${i} · ${d}ª docena`;
+    grid.appendChild(el);
+  }
+}
+</script>
+
+<!--
+════════════════════════════════════════════════════
+DÓNDE PUBLICAR GRATIS:
+
+1. NETLIFY (más fácil):
+   → netlify.com → Drop this file → URL lista
+
+2. GITHUB PAGES:
+   → Repo → index.html → Pages activado
+
+CÓDIGO DE ACCESO:
+   → Línea: const ACCESS_CODE = 'RULETA2024';
+   → Cámbialo por tu código secreto
+   → Dáselo al cliente cuando compre el manual
+
+PARA ACCESO AUTOMÁTICO POST-PAGO:
+   → Stripe: en la página de confirmación de pago,
+     redirige al cliente con el código en la URL:
+     tudominio.com/manual?code=TUCODIGO
+   → Lee el parámetro URL y llena el input automático
+════════════════════════════════════════════════════
+-->
+</body>
+</html>
